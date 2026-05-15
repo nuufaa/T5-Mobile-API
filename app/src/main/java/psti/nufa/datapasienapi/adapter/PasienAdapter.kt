@@ -3,12 +3,16 @@ package psti.nufa.datapasienapi.adapter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import psti.nufa.datapasienapi.R
 import psti.nufa.datapasienapi.model.Pasien
 
-class PasienAdapter : RecyclerView.Adapter<PasienAdapter.PasienViewHolder>() {
+class PasienAdapter(
+    private val onEditClick: (Pasien) -> Unit,
+    private val onDeleteClick: (Pasien) -> Unit
+) : RecyclerView.Adapter<PasienAdapter.PasienViewHolder>() {
 
     private val listPasien = mutableListOf<Pasien>()
 
@@ -18,19 +22,30 @@ class PasienAdapter : RecyclerView.Adapter<PasienAdapter.PasienViewHolder>() {
         notifyDataSetChanged()
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PasienViewHolder {
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): PasienViewHolder {
+
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_pasien, parent, false)
+
         return PasienViewHolder(view)
     }
 
-    override fun onBindViewHolder(holder: PasienViewHolder, position: Int) {
+    override fun onBindViewHolder(
+        holder: PasienViewHolder,
+        position: Int
+    ) {
+
         holder.bind(listPasien[position])
     }
 
     override fun getItemCount(): Int = listPasien.size
 
-    class PasienViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class PasienViewHolder(itemView: View) :
+        RecyclerView.ViewHolder(itemView) {
+
         private val tvNama =
             itemView.findViewById<TextView>(R.id.tvNama)
 
@@ -45,6 +60,12 @@ class PasienAdapter : RecyclerView.Adapter<PasienAdapter.PasienViewHolder>() {
 
         private val tvTelepon =
             itemView.findViewById<TextView>(R.id.tvTelepon)
+
+        private val btnEdit =
+            itemView.findViewById<Button>(R.id.btnEdit)
+
+        private val btnDelete =
+            itemView.findViewById<Button>(R.id.btnDelete)
 
         fun bind(pasien: Pasien) {
 
@@ -61,6 +82,14 @@ class PasienAdapter : RecyclerView.Adapter<PasienAdapter.PasienViewHolder>() {
 
             tvTelepon.text =
                 "No Telepon : ${pasien.no_telepon}"
+
+            btnEdit.setOnClickListener {
+                onEditClick(pasien)
+            }
+
+            btnDelete.setOnClickListener {
+                onDeleteClick(pasien)
+            }
         }
     }
 }

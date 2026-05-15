@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/pink_light"
+    android:padding="16dp">
+
+    <!-- Judul -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Edit Data Pasien"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="@color/pink_dark"
+        android:layout_marginBottom="24dp" />
+
+    <!-- Nama -->
+    <EditText
+        android:id="@+id/etNama"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:hint="Nama Pasien"
+        android:background="@drawable/bg_input_pink"
+        android:paddingStart="16dp"
+        android:layout_marginBottom="16dp"
+        android:inputType="textPersonName"
+        android:textColor="@color/pink_dark"
+        android:textColorHint="@color/gray_text" />
+
+    <!-- Tanggal Lahir -->
+    <EditText
+        android:id="@+id/etTanggalLahir"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:hint="Tanggal Lahir"
+        android:background="@drawable/bg_input_pink"
+        android:paddingStart="16dp"
+        android:layout_marginBottom="16dp"
+        android:inputType="date"
+        android:textColor="@color/pink_dark"
+        android:textColorHint="@color/gray_text" />
+
+    <!-- Jenis Kelamin -->
+    <EditText
+        android:id="@+id/etJenisKelamin"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:hint="Jenis Kelamin"
+        android:background="@drawable/bg_input_pink"
+        android:paddingStart="16dp"
+        android:layout_marginBottom="16dp"
+        android:inputType="text"
+        android:textColor="@color/pink_dark"
+        android:textColorHint="@color/gray_text" />
+
+    <!-- Alamat -->
+    <EditText
+        android:id="@+id/etAlamat"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:hint="Alamat"
+        android:background="@drawable/bg_input_pink"
+        android:paddingStart="16dp"
+        android:layout_marginBottom="16dp"
+        android:inputType="textPostalAddress"
+        android:textColor="@color/pink_dark"
+        android:textColorHint="@color/gray_text" />
+
+    <!-- No Telepon -->
+    <EditText
+        android:id="@+id/etTelepon"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:hint="No Telepon"
+        android:background="@drawable/bg_input_pink"
+        android:paddingStart="16dp"
+        android:layout_marginBottom="24dp"
+        android:inputType="phone"
+        android:textColor="@color/pink_dark"
+        android:textColorHint="@color/gray_text" />
+
+    <!-- Tombol Update -->
+    <Button
+        android:id="@+id/btnUpdate"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:text="Update data pasien"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:backgroundTint="@color/pink_primary"
+        android:textColor="@color/white" />
+
+    <!-- ProgressBar -->
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="16dp"
+        android:visibility="gone" />
+
+</LinearLayout>

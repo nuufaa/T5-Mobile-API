@@ -12,10 +12,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
 import psti.nufa.datapasienapi.adapter.PasienAdapter
+import psti.nufa.datapasienapi.model.Pasien
 import psti.nufa.datapasienapi.network.RetrofitClient
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class HomeActivity : AppCompatActivity() {
 
@@ -47,15 +48,41 @@ class HomeActivity : AppCompatActivity() {
         tvName.text = "Selamat datang, $name"
 
         // Setup RecyclerView
-        adapter = PasienAdapter()
+        adapter = PasienAdapter(
+
+            onEditClick = { pasien ->
+
+                val intent =
+                    Intent(this, EditPasienActivity::class.java).apply {
+
+                        putExtra("PASIEN_ID", pasien.id)
+                        putExtra("PASIEN_NAMA", pasien.nama)
+                        putExtra("PASIEN_TANGGAL_LAHIR", pasien.tanggal_lahir)
+                        putExtra("PASIEN_JENIS_KELAMIN", pasien.jenis_kelamin)
+                        putExtra("PASIEN_ALAMAT", pasien.alamat)
+                        putExtra("PASIEN_TELEPON", pasien.no_telepon)
+                    }
+
+                startActivity(intent)
+            },
+
+            onDeleteClick = { pasien ->
+
+                showDeleteConfirmation(pasien)
+            }
+        )
+
         rvPasien.layoutManager = LinearLayoutManager(this)
         rvPasien.adapter = adapter
 
-        // Setup FAB (belum berfungsi, akan dibuat di tahap selanjutnya)
+        // Setup FAB
         fabAdd.setOnClickListener {
-            Toast.makeText(this, "Fitur tambah data akan dibuat di tahap selanjutnya", Toast.LENGTH_SHORT).show()
-        }
 
+            val intent =
+                Intent(this, AddPasienActivity::class.java)
+
+            startActivity(intent)
+        }
 
         // Tombol logout
         btnLogout.setOnClickListener {
@@ -66,6 +93,83 @@ class HomeActivity : AppCompatActivity() {
         loadPasien()
     }
 
+    // Refresh data saat kembali ke halaman
+    override fun onResume() {
+        super.onResume()
+        loadPasien()
+    }
+
+    private fun showDeleteConfirmation(pasien: Pasien) {
+
+        AlertDialog.Builder(this)
+            .setTitle("Konfirmasi Hapus")
+            .setMessage("Apakah Anda yakin ingin menghapus ${pasien.nama}?")
+
+            .setPositiveButton("Hapus") { dialog, _ ->
+
+                deletePasien(pasien)
+
+                dialog.dismiss()
+            }
+
+            .setNegativeButton("Batal") { dialog, _ ->
+
+                dialog.dismiss()
+            }
+
+            .show()
+    }
+
+    private fun deletePasien(pasien: Pasien) {
+
+        lifecycleScope.launch {
+
+            showLoading(true)
+
+            try {
+
+                val prefs =
+                    getSharedPreferences("auth", MODE_PRIVATE)
+
+                val token =
+                    prefs.getString("token", "") ?: ""
+
+                val id = pasien.id ?: run {
+                    showMessage("ID pasien tidak valid")
+                    return@launch
+                }
+
+                val response =
+                    RetrofitClient.apiService.deletePasien(
+                        "Bearer $token",
+                        id
+                    )
+
+                if (response.isSuccessful) {
+
+                    showMessage("Data berhasil dihapus")
+
+                    // Refresh data
+                    loadPasien()
+
+                } else {
+
+                    showMessage(
+                        "Gagal menghapus data: ${response.code()}"
+                    )
+                }
+
+            } catch (e: Exception) {
+
+                showMessage("Error: ${e.message}")
+
+            } finally {
+
+                showLoading(false)
+            }
+        }
+    }
+
     private fun loadPasien() {
 
         lifecycleScope.launch {
@@ -74,15 +178,18 @@ class HomeActivity : AppCompatActivity() {
 
             try {
 
-                // Ambil token dari SharedPreferences
-                val prefs = getSharedPreferences("auth", MODE_PRIVATE)
+                // Ambil token
+                val prefs =
+                    getSharedPreferences("auth", MODE_PRIVATE)
 
-                val token = prefs.getString("token", "") ?: ""
+                val token =
+                    prefs.getString("token", "") ?: ""
 
                 // Request data pasien
-                val response = RetrofitClient.apiService.getPasien(
-                    "Bearer $token"
-                )
+                val response =
+                    RetrofitClient.apiService.getPasien(
+                        "Bearer $token"
+                    )
 
                 if (response.isSuccessful) {
 
@@ -92,16 +199,23 @@ class HomeActivity : AppCompatActivity() {
                     adapter.setData(pasien)
 
                     if (pasien.isEmpty()) {
+
                         showMessage("Data pasien kosong")
                     }
 
                 } else {
-                    showMessage("Gagal mengambil data pasien")
+
+                    showMessage(
+                        "Gagal mengambil data pasien: ${response.code()}"
+                    )
                 }
 
             } catch (e: Exception) {
+
                 showMessage("Error: ${e.message}")
+
             } finally {
+
                 showLoading(false)
             }
         }
@@ -112,29 +226,35 @@ class HomeActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("Konfirmasi Logout")
             .setMessage("Apakah Anda yakin ingin keluar?")
+
             .setPositiveButton("Logout") { dialog, _ ->
 
                 logout()
 
                 dialog.dismiss()
             }
+
             .setNegativeButton("Batal") { dialog, _ ->
+
                 dialog.dismiss()
             }
+
             .show()
     }
 
     private fun logout() {
 
         // Hapus token
-        val prefs = getSharedPreferences("auth", MODE_PRIVATE)
+        val prefs =
+            getSharedPreferences("auth", MODE_PRIVATE)
 
         prefs.edit()
             .remove("token")
             .apply()
 
         // Kembali ke login
-        val intent = Intent(this, MainActivity::class.java)
+        val intent =
+            Intent(this, MainActivity::class.java)
 
         intent.flags =
             Intent.FLAG_ACTIVITY_NEW_TASK or

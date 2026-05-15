@@ -9,6 +9,9 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
+import retrofit2.http.DELETE
 
 interface ApiService {
 
@@ -21,4 +24,23 @@ interface ApiService {
     suspend fun getPasien(
         @Header("Authorization") token: String
     ): Response<ApiResponse<List<Pasien>>>
+
+    @POST("pasien")
+    suspend fun createPasien(
+        @Header("Authorization") token: String,
+        @Body pasien: Pasien
+    ): Response<ApiResponse<Pasien>>
+
+    @PUT("pasien/{id}")
+    suspend fun updatePasien(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Body pasien: Pasien
+    ): Response<ApiResponse<Pasien>>
+
+    @DELETE("pasien/{id}")
+    suspend fun deletePasien(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int
+    ): Response<ApiResponse<Pasien>>
 }

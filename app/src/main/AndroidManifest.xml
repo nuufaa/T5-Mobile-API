@@ -15,6 +15,12 @@
         android:theme="@style/Theme.DataPasienApi"
         tools:targetApi="31">
         <activity
+            android:name=".EditPasienActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AddPasienActivity"
+            android:exported="false" />
+        <activity
             android:name=".HomeActivity"
             android:exported="false" />
         <activity
